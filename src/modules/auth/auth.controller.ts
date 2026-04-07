@@ -11,6 +11,19 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
+export const verifyOtp = async (req: Request, res: Response) => {
+  try {
+    const { email, otpCode } = req.body;
+    if (!email || !otpCode) {
+      return sendError(res, 'Email et code OTP requis', 400);
+    }
+    const result = await authService.verifyOtp(email, otpCode);
+    sendSuccess(res, result);
+  } catch (error: any) {
+    sendError(res, error.message, 400);
+  }
+};
+
 export const login = async (req: Request, res: Response) => {
   try {
     const result = await authService.login(req.body);

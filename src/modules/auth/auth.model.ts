@@ -13,6 +13,10 @@ const userSchema = new Schema<IUserDocument>(
     invitationToken: { type: String },
     invitationSentAt: { type: Date },
     lastLoginAt: { type: Date },
+    // 🔐 NOUVEAUX CHAMPS POUR OTP
+    emailVerified: { type: Boolean, default: false },
+    otpCode: { type: String },
+    otpExpiresAt: { type: Date },
   },
   { timestamps: true }
 );

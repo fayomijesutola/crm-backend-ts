@@ -10,6 +10,9 @@ export interface IUser {
   invitationToken?: string;
   invitationSentAt?: Date;
   lastLoginAt?: Date;
+  emailVerified: boolean;        // ← NOUVEAU
+  otpCode?: string;              // ← NOUVEAU
+  otpExpiresAt?: Date;           // ← NOUVEAU
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,4 +30,15 @@ export interface IRegisterInput {
 export interface ILoginInput {
   email: string;
   password: string;
+}
+
+export interface IAuthResponse {
+  token: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    organizationId?: string;
+  };
 }
