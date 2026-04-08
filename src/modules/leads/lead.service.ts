@@ -2,9 +2,10 @@ import { Types } from 'mongoose';
 import { Lead } from './lead.model';
 
 export class LeadService {
-  async findAll(organizationId: Types.ObjectId, status?: string) {
+  async findAll(organizationId: Types.ObjectId, status?: string, contactId?: string) {
     const filter: any = { organizationId };
     if (status && status !== 'all') filter.status = status;
+    if (contactId) filter.contactId = contactId;
     return await Lead.find(filter)
       .populate('contactId', 'firstName lastName email phone')
       .populate('ownerId', 'name email')

@@ -6,8 +6,12 @@ import { Types } from 'mongoose';
 export const getLeads = async (req: any, res: Response) => {
   try {
     if (!req.user?.organizationId) return sendError(res, 'Organisation non trouvée', 400);
-    const { status } = req.query;
-    const leads = await leadService.findAll(new Types.ObjectId(req.user.organizationId), status as string);
+    const { status, contactId } = req.query;
+    const leads = await leadService.findAll(
+      new Types.ObjectId(req.user.organizationId),
+      status as string,
+      contactId as string
+    );
     sendSuccess(res, leads);
   } catch (error: any) {
     sendError(res, error.message, 500);
@@ -83,4 +87,4 @@ export const restoreLead = async (req: any, res: Response) => {
   } catch (error: any) {
     sendError(res, error.message, 500);
   }
-};
+}; 

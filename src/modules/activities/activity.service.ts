@@ -14,6 +14,13 @@ export class ActivityService {
       .sort({ createdAt: -1 });
   }
 
+  async getRecentActivities(organizationId: Types.ObjectId, limit: number = 10) {
+    return await Activity.find({ organizationId })
+      .populate('authorId', 'name email')
+      .sort({ createdAt: -1 })
+      .limit(limit);
+  }
+
   async create(data: any, authorId: Types.ObjectId, organizationId: Types.ObjectId) {
     const activity = new Activity({ ...data, authorId, organizationId });
     await activity.save();

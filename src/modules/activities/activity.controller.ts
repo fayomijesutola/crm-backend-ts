@@ -23,6 +23,17 @@ export const getActivitiesByLead = async (req: any, res: Response) => {
   }
 };
 
+export const getRecentActivities = async (req: any, res: Response) => {
+  try {
+    if (!req.user?.organizationId) return sendError(res, 'Organisation non trouvée', 400);
+    const limit = parseInt(req.query.limit as string) || 10;
+    const activities = await activityService.getRecentActivities(new Types.ObjectId(req.user.organizationId), limit);
+    sendSuccess(res, activities);
+  } catch (error: any) {
+    sendError(res, error.message, 500);
+  }
+};
+
 export const createActivity = async (req: any, res: Response) => {
   try {
     if (!req.user?.organizationId) return sendError(res, 'Organisation non trouvée', 400);
