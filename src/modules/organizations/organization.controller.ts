@@ -1,13 +1,29 @@
 import { Response } from 'express';
 import { organizationService } from './organization.service';
 import { sendSuccess, sendError } from '../../shared/utils/response';
-import { Types } from 'mongoose';
+import jwt from 'jsonwebtoken';
+import { env } from '../../config/env';
 
 export const createOrganization = async (req: any, res: Response) => {
   try {
     if (!req.user) return sendError(res, 'Non authentifié', 401);
-    const org = await organizationService.create(req.body, req.user.userId);
-    sendSuccess(res, org, 201);
+    const { organization, user } = await organizationService.create(req.body, req.user.userId);
+    if (!user) {
+      return sendError(res, 'Utilisateur non trouvé après création', 500);
+    }
+
+    const token = jwt.sign(
+      {
+        userId: user._id,
+        email: user.email,
+        role: user.role,
+        organizationId: user.organizationId,
+      },
+      env.jwtSecret,
+      { expiresIn: env.jwtExpiresIn as any }
+    );
+
+    sendSuccess(res, { organization, token }, 201);
   } catch (error: any) {
     sendError(res, error.message, 400);
   }

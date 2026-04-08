@@ -5,12 +5,17 @@ import { User } from '../auth/auth.model';
 export class OrganizationService {
   async create(data: { name: string; sector?: string; country?: string }, userId: string) {
     const organization = await Organization.create(data);
-    await User.findByIdAndUpdate(userId, {
-      organizationId: organization._id,
-      role: 'org_admin',
-      status: 'active',
-    });
-    return organization;
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        organizationId: organization._id,
+        role: 'org_admin',
+        status: 'active',
+      },
+      { new: true }
+    );
+    // Retourne l'organisation et l'utilisateur mis à jour (peut être null si user non trouvé)
+    return { organization, user: updatedUser };
   }
 
   async getById(organizationId: Types.ObjectId | string) {
