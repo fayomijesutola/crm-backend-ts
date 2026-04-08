@@ -7,7 +7,8 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || 'default_secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   nodeEnv: process.env.NODE_ENV || 'development',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:8080',
+  FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:8080',
   // SMTP
   smtpHost: process.env.SMTP_HOST || 'smtp.office365.com',
   smtpPort: parseInt(process.env.SMTP_PORT || '587'),

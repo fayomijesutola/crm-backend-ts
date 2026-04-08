@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { User } from '../auth/auth.model';
 import crypto from 'crypto';
+import { sendInvitationEmail } from '../../services/email.service';
 
 export class UserService {
   async getUsers(organizationId: Types.ObjectId) {
@@ -21,10 +22,14 @@ export class UserService {
       invitationToken,
       invitationSentAt: new Date(),
     });
+    await sendInvitationEmail(data.email, invitationToken);
     return user;
   }
 
-  async updateRole(userId: string, organizationId: Types.ObjectId, newRole: string) {
+  async updateRole(userId: string, actorId: string, organizationId: Types.ObjectId, newRole: string) {
+    if (userId === actorId) {
+      throw new Error('Vous ne pouvez pas modifier votre propre rôle');
+    }
     const adminCount = await User.countDocuments({ organizationId, role: 'org_admin', status: 'active' });
     const target = await User.findOne({ _id: userId, organizationId });
     if (!target) throw new Error('Utilisateur non trouvé');
@@ -36,7 +41,10 @@ export class UserService {
     return target;
   }
 
-  async deactivateUser(userId: string, organizationId: Types.ObjectId) {
+  async deactivateUser(userId: string, actorId: string, organizationId: Types.ObjectId) {
+    if (userId === actorId) {
+      throw new Error('Vous ne pouvez pas vous désactiver vous-même');
+    }
     const adminCount = await User.countDocuments({ organizationId, role: 'org_admin', status: 'active' });
     const target = await User.findOne({ _id: userId, organizationId });
     if (!target) throw new Error('Utilisateur non trouvé');
