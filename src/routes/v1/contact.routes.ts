@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getContacts, getContactById, createContact, updateContact, archiveContact, restoreContact } from '../../modules/contacts/contact.controller';
+import { getContacts, getContactById, createContact, updateContact, archiveContact, restoreContact, exportContactsCSV, importContactsCSV } from '../../modules/contacts/contact.controller';
 import { authMiddleware } from '../../shared/middleware/auth.middleware';
 import { tenantMiddleware } from '../../shared/middleware/tenant.middleware';
 import { roleMiddleware } from '../../shared/middleware/roles.middleware';
@@ -29,5 +29,7 @@ router.put(
 );
 router.delete('/:id', roleMiddleware(['org_admin', 'standard_user']), archiveContact);
 router.post('/:id/restore', roleMiddleware(['org_admin']), restoreContact);
+router.get('/export/csv', exportContactsCSV);
+router.post('/import/csv', importContactsCSV);
 
 export default router;

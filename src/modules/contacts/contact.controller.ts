@@ -71,3 +71,76 @@ export const restoreContact = async (req: any, res: Response) => {
     sendError(res, error.message, 500);
   }
 };
+
+import { exportToCSV } from '../../services/export.service';
+
+export const exportContactsCSV = async (req: any, res: Response) => {
+  try {
+    if (!req.user?.organizationId) return sendError(res, 'Organisation non trouvée', 400);
+    const contacts = await contactService.findAll(new Types.ObjectId(req.user.organizationId), 'active');
+    
+    const fields = ['firstName', 'lastName', 'email', 'phone', 'ownerName', 'status', 'createdAt'];
+    const data = contacts.map(c => ({
+      firstName: c.firstName,
+      lastName: c.lastName,
+      email: c.email || '',
+      phone: c.phone || '',
+      ownerName: (c.ownerId as any)?.name || '',
+      status: c.status,
+      createdAt: c.createdAt?.toISOString().split('T')[0]
+    }));
+    
+    exportToCSV(data, fields, `contacts_${Date.now()}`, res);
+  } catch (error: any) {
+    sendError(res, error.message, 500);
+  }
+};
+
+import { uploadCSV } from '../../shared/middleware/upload.middleware';
+import { parseCSV } from '../../services/import.service';
+
+export const importContactsCSV = [
+  uploadCSV,
+  async (req: any, res: Response) => {
+    try {
+      if (!req.file) return sendError(res, 'Aucun fichier fourni', 400);
+      if (!req.user?.organizationId) return sendError(res, 'Organisation non trouvée', 400);
+      
+      const rows = await parseCSV(req.file.buffer);
+      const created = [];
+      const errors = [];
+      
+      for (const row of rows) {
+        try {
+          // Validation basique
+          if (!row.firstName || !row.lastName) {
+            errors.push({ row, error: 'Prénom et nom requis' });
+            continue;
+          }
+          if (!row.email && !row.phone) {
+            errors.push({ row, error: 'Email ou téléphone requis' });
+            continue;
+          }
+          
+          const contact = await contactService.create(
+            {
+              firstName: row.firstName,
+              lastName: row.lastName,
+              email: row.email,
+              phone: row.phone,
+            },
+            new Types.ObjectId(req.user.userId),
+            new Types.ObjectId(req.user.organizationId)
+          );
+          created.push(contact);
+        } catch (err: any) {
+          errors.push({ row, error: err.message });
+        }
+      }
+      
+      sendSuccess(res, { created: created.length, errors }, 201);
+    } catch (error: any) {
+      sendError(res, error.message, 500);
+    }
+  }
+];
